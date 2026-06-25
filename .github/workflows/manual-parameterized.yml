@@ -1,7 +1,7 @@
 name: workflow_dispatch
 
 on:
-  workflow_dispatch: 
+  workflow_dispatch:
     inputs:
       application_name:
         required: true
@@ -9,17 +9,22 @@ on:
       run_validation:
         required: true
         type: boolean
+
 jobs:
   validate_dispatch:
     runs-on: ubuntu-latest
+
     steps:
-      - name: validate
-        run: 'echo "${{ inputs.run_validation.type }}"'
-      - name: validate
+      - name: Display input value
+        run: echo "${{ inputs.run_validation }}"
+
+      - name: Set validation status
         run: |
-            validation = success
-            echo "validation_status = $validation" >> $GITHUB_ENV
-      - name: conditional
+          validation=success
+          echo "validation_status=$validation" >> $GITHUB_ENV
+
+      - name: Conditional execution
         run: |
-            if validation_status == success
-            echo "successfully completed"
+          if [ "$validation_status" = "success" ]; then
+            echo "Successfully completed"
+          fi
