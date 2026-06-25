@@ -1,4 +1,4 @@
-name: workflow_dispatch
+name: Manual Workflow
 
 on:
   workflow_dispatch:
@@ -15,26 +15,17 @@ jobs:
     runs-on: ubuntu-latest
 
     outputs:
-      validation_status: ${{ steps.validation.outputs.status }}
+      validation_status: ${{ steps.validate.outputs.status }}
 
     steps:
-      - name: Run validation
-        id: validation
+      - id: validate
         run: |
           echo "status=success" >> $GITHUB_OUTPUT
 
   summary:
     needs: validate
+    if: needs.validate.outputs.validation_status == 'success'
     runs-on: ubuntu-latest
 
-    if: needs.validate.outputs.validation_status == 'success'
-
     steps:
-      - name: Print summary
-        run: |
-          echo "=================================="
-          echo "Execution Summary"
-          echo "Application: ${{ inputs.application_name }}"
-          echo "Validation Status: ${{ needs.validate.outputs.validation_status }}"
-          echo "Workflow completed successfully"
-          echo "=================================="
+      - run: echo "Workflow completed successfully"
