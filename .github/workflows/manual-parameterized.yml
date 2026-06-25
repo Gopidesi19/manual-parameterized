@@ -11,20 +11,30 @@ on:
         type: boolean
 
 jobs:
-  validate_dispatch:
+  validate:
     runs-on: ubuntu-latest
 
+    outputs:
+      validation_status: ${{ steps.validation.outputs.status }}
+
     steps:
-      - name: Display input value
-        run: echo "${{ inputs.run_validation }}"
-
-      - name: Set validation status
+      - name: Run validation
+        id: validation
         run: |
-          validation=success
-          echo "validation_status=$validation" >> $GITHUB_ENV
+          echo "status=success" >> $GITHUB_OUTPUT
 
-      - name: Conditional execution
+  summary:
+    needs: validate
+    runs-on: ubuntu-latest
+
+    if: needs.validate.outputs.validation_status == 'success'
+
+    steps:
+      - name: Print summary
         run: |
-          if [ "$validation_status" = "success" ]; then
-            echo "Successfully completed"
-          fi
+          echo "=================================="
+          echo "Execution Summary"
+          echo "Application: ${{ inputs.application_name }}"
+          echo "Validation Status: ${{ needs.validate.outputs.validation_status }}"
+          echo "Workflow completed successfully"
+          echo "=================================="
